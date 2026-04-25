@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoGestão Pro - Multi-Modal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; min-height: 100vh; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        input[type="time"] { min-height: 50px; color-scheme: dark; }
+        .filter-btn.active { background-color: #10b981 !important; color: #0f172a !important; font-weight: bold; }
+        .nav-btn.active { color: #10b981; }
+    </style>
+</head>
+<body class="pb-32">
+
+    <header class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/80 sticky top-0 z-50 backdrop-blur-md">
+        <div>
+            <h1 class="text-xl font-extrabold text-emerald-400">MOTOGESTÃO <span class="text-white">PRO</span></h1>
+            <p id="data-atual" class="text-gray-500 text-[10px] font-bold uppercase tracking-widest"></p>
+        </div>
+        <button onclick="switchTab('config')" class="p-2 bg-slate-800 rounded-xl border border-slate-700"><i data-lucide="settings" class="w-5 h-5"></i></button>
+    </header>
+
+    <main class="p-4 max-w-md mx-auto">
+        
+        <div class="mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-blue-800 p-5 shadow-lg">
+            <h3 class="text-white font-bold text-sm mb-1">Apoie nosso Projeto!</h3>
+            <p class="text-blue-100 text-[10px] mb-3">Mantenha o app evoluindo e gratuito.</p>
+            <a href="https://mpago.la/33sQaxA" target="_blank" class="w-full bg-white text-blue-700 py-3 rounded-xl font-black text-xs text-center block shadow-md active:scale-95 transition-transform">APOIAR VIA MERCADO PAGO</a>
+        </div>
+
+        <section id="tab-delivery" class="tab-content active">
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <h2 class="text-lg font-bold mb-4 text-emerald-400 flex items-center gap-2"><i data-lucide="package"></i> Nova Entrega</h2>
+                <div class="space-y-4">
+                    <select id="app-name" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 font-bold text-white outline-none">
+                        <option value="iFood">iFood</option><option value="Uber">Uber Flash</option><option value="99">99 Moto</option><option value="Giross">Giross</option><option value="Particular">Particular</option>
+                    </select>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" id="km-coleta" placeholder="KM Coleta" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold">
+                        <input type="number" id="km-entrega" placeholder="KM Destino" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold">
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 font-black">R$</span>
+                        <input type="number" id="valor-ent" step="0.01" placeholder="Valor Recebido" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 pl-12 text-white font-black text-lg">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 bg-slate-800/50 p-4 rounded-2xl">
+                        <div>
+                            <label class="text-[10px] font-bold text-gray-400 block mb-1">HORA ACEITE</label>
+                            <input type="time" id="h-aceite-ent" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-gray-400 block mb-1">HORA ENTREGA</label>
+                            <input type="time" id="h-final-ent" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                        </div>
+                    </div>
+                    <button onclick="salvarServico('entrega')" class="w-full bg-emerald-500 text-slate-900 font-black py-4 rounded-2xl shadow-lg">SALVAR ENTREGA</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-taxi" class="tab-content">
+            <div class="glass-card rounded-3xl p-6 mb-6 border-l-4 border-yellow-500">
+                <h2 class="text-lg font-bold mb-4 text-yellow-500 flex items-center gap-2"><i data-lucide="users"></i> Novo Passageiro</h2>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" id="km-desl-taxi" placeholder="KM Até Cliente" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold">
+                        <input type="number" id="km-dest-taxi" placeholder="KM Viagem" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 block mb-1">VALOR DO MEU KM (R$)</label>
+                        <input type="number" id="v-meu-km" step="0.1" value="2.00" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-black text-lg">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 bg-slate-800/50 p-4 rounded-2xl">
+                        <div>
+                            <label class="text-[10px] font-bold text-gray-400 block mb-1">SAÍDA</label>
+                            <input type="time" id="h-saida-taxi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-gray-400 block mb-1">CHEGADA</label>
+                            <input type="time" id="h-chegada-taxi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                        </div>
+                    </div>
+                    <button onclick="salvarServico('taxi')" class="w-full bg-yellow-500 text-slate-900 font-black py-4 rounded-2xl shadow-lg">SALVAR CORRIDA TÁXI</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-history" class="tab-content">
+            <div class="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
+                <button onclick="setFiltro('hoje')" id="f-hoje" class="filter-btn bg-slate-800 px-4 py-2 rounded-xl text-xs active">Hoje</button>
+                <button onclick="setFiltro('semana')" id="f-semana" class="filter-btn bg-slate-800 px-4 py-2 rounded-xl text-xs">Semana</button>
+                <button onclick="setFiltro('mes')" id="f-mes" class="filter-btn bg-slate-800 px-4 py-2 rounded-xl text-xs">Mês</button>
+            </div>
+            <div id="resumo-financeiro" class="grid grid-cols-2 gap-4 mb-6"></div>
+            <div id="lista-servicos" class="space-y-4"></div>
+        </section>
+
+        <section id="tab-config" class="tab-content">
+            <h2 class="text-xl font-black mb-4">Ajustes da Moto</h2>
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <div class="space-y-4">
+                    <label class="block"><span class="text-xs text-gray-400 font-bold">CONSUMO (KM/L)</span>
+                    <input type="number" id="conf-autonomia" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold"></label>
+                    <label class="block"><span class="text-xs text-gray-400 font-bold">PREÇO GASOLINA (R$)</span>
+                    <input type="number" id="conf-gasolina" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white font-bold"></label>
+                    <button onclick="salvarConfig()" class="w-full bg-emerald-500 py-4 rounded-2xl font-black text-slate-900">ATUALIZAR TUDO</button>
+                </div>
+            </div>
+            <button onclick="limparDados()" class="w-full text-red-500 font-bold opacity-30 text-xs">REDEFINIR APLICATIVO</button>
+        </section>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800 p-4 pb-8 flex justify-around items-center z-50 backdrop-blur-md">
+        <button onclick="switchTab('delivery')" class="nav-btn active flex flex-col items-center gap-1"><i data-lucide="package"></i><span class="text-[9px] font-bold">Entregas</span></button>
+        <button onclick="switchTab('taxi')" class="nav-btn flex flex-col items-center gap-1"><i data-lucide="users"></i><span class="text-[9px] font-bold">Moto Táxi</span></button>
+        <button onclick="switchTab('history')" class="nav-btn flex flex-col items-center gap-1"><i data-lucide="bar-chart-3"></i><span class="text-[9px] font-bold">Relatórios</span></button>
+        <button onclick="switchTab('config')" class="nav-btn flex flex-col items-center gap-1"><i data-lucide="settings"></i><span class="text-[9px] font-bold">Ajustes</span></button>
+    </nav>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('motoPro_v7')) || { servicos: [], config: { autonomia: 35, gasolina: 5.80 } };
+        let filtro = 'hoje';
+
+        function init() {
+            lucide.createIcons();
+            document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-br', { weekday: 'long', day: 'numeric', month: 'short' });
+            document.getElementById('conf-autonomia').value = db.config.autonomia;
+            document.getElementById('conf-gasolina').value = db.config.gasolina;
+            renderAll();
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active', 'text-emerald-400'));
+            document.getElementById('tab-' + id).classList.add('active');
+            event.currentTarget.classList.add('active', 'text-emerald-400');
+            renderAll();
+        }
+
+        function setFiltro(p) { filtro = p; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); event.currentTarget.classList.add('active'); renderAll(); }
+
+        function calcularTempo(h1, h2) {
+            if(!h1 || !h2) return 0;
+            const [min1, min2] = [h1, h2].map(h => { const [hrs, mins] = h.split(':').map(Number); return hrs * 60 + mins; });
+            let diff = min2 - min1;
+            return diff < 0 ? diff + 1440 : diff;
+        }
+
+        function salvarServico(tipo) {
+            let kmTotal, valorBruto, tempo, custoComb, app;
+            const autonomia = db.config.autonomia;
+            const precoGas = db.config.gasolina;
+
+            if(tipo === 'entrega') {
+                const kmC = parseFloat(document.getElementById('km-coleta').value) || 0;
+                const kmE = parseFloat(document.getElementById('km-entrega').value) || 0;
+                kmTotal = kmC + kmE;
+                valorBruto = parseFloat(document.getElementById('valor-ent').value) || 0;
+                tempo = calcularTempo(document.getElementById('h-aceite-ent').value, document.getElementById('h-final-ent').value);
+                app = document.getElementById('app-name').value;
+            } else {
+                const kmD = parseFloat(document.getElementById('km-desl-taxi').value) || 0;
+                const kmDest = parseFloat(document.getElementById('km-dest-taxi').value) || 0;
+                const vKm = parseFloat(document.getElementById('v-meu-km').value) || 0;
+                kmTotal = kmD + kmDest;
+                valorBruto = kmDest * vKm; // Moto táxi cobra apenas o KM com o passageiro
+                tempo = calcularTempo(document.getElementById('h-saida-taxi').value, document.getElementById('h-chegada-taxi').value);
+                app = 'Moto Táxi';
+            }
+
+            if(kmTotal <= 0 || valorBruto <= 0) return alert("Preencha os campos corretamente!");
+
+            custoComb = (kmTotal / autonomia) * precoGas;
+
+            db.servicos.unshift({
+                id: Date.now(), tipo, app, kmTotal, valorBruto, custoComb, tempo,
+                lucroLiq: valorBruto - custoComb, data: new Date().toISOString()
+            });
+
+            updateDB(); renderAll(); alert("Salvo com sucesso!");
+            limparInputs();
+        }
+
+        function renderAll() {
+            const agora = new Date();
+            const list = db.servicos.filter(s => {
+                const d = new Date(s.data);
+                if(filtro === 'hoje') return d.toDateString() === agora.toDateString();
+                if(filtro === 'mes') return d.getMonth() === agora.getMonth();
+                return true;
+            });
+
+            const lucroTotal = list.reduce((a,b) => a + b.lucroLiq, 0);
+            const kmTotal = list.reduce((a,b) => a + b.kmTotal, 0);
+
+            document.getElementById('resumo-financeiro').innerHTML = `
+                <div class="glass-card p-4 rounded-2xl border-b-4 border-emerald-500"><p class="text-[9px] font-bold text-gray-500 uppercase">Lucro Líquido</p><h3 class="text-xl font-black">R$ ${lucroTotal.toFixed(2)}</h3></div>
+                <div class="glass-card p-4 rounded-2xl border-b-4 border-blue-500"><p class="text-[9px] font-bold text-gray-500 uppercase">KM Rodados</p><h3 class="text-xl font-black">${kmTotal.toFixed(1)} km</h3></div>
+            `;
+
+            const container = document.getElementById('lista-servicos');
+            container.innerHTML = '';
+            list.forEach(s => {
+                container.innerHTML += `
+                    <div class="glass-card p-5 rounded-[2rem] border-l-4 ${s.tipo === 'taxi' ? 'border-yellow-500' : 'border-emerald-500'}">
+                        <div class="flex justify-between mb-3 text-[10px] font-black uppercase text-gray-500">
+                            <span>${s.app}</span><span>${new Date(s.data).toLocaleDateString()}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div class="metric-badge"><p class="text-[8px] font-bold text-gray-500">LUCRO</p><p class="text-emerald-400 font-bold">R$ ${s.lucroLiq.toFixed(2)}</p></div>
+                            <div class="metric-badge"><p class="text-[8px] font-bold text-gray-500">GASOLINA</p><p class="text-red-400 font-bold">R$ ${s.custoComb.toFixed(2)}</p></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-bold text-gray-400 border-t border-white/5 pt-2">
+                            <span><i data-lucide="clock" class="inline w-3 h-3"></i> ${s.tempo} min</span>
+                            <span><i data-lucide="navigation" class="inline w-3 h-3"></i> ${s.kmTotal.toFixed(1)} km</span>
+                        </div>
+                    </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        function salvarConfig() {
+            db.config.autonomia = parseFloat(document.getElementById('conf-autonomia').value);
+            db.config.gasolina = parseFloat(document.getElementById('conf-gasolina').value);
+            db.servicos = db.servicos.map(s => {
+                const custo = (s.kmTotal / db.config.autonomia) * db.config.gasolina;
+                return { ...s, custoComb: custo, lucroLiq: s.valorBruto - custo };
+            });
+            updateDB(); renderAll(); alert("Configurações aplicadas a todo o histórico!");
+        }
+
+        function limparInputs() {
+            ['km-coleta', 'km-entrega', 'valor-ent', 'km-desl-taxi', 'km-dest-taxi', 'h-aceite-ent', 'h-final-ent', 'h-saida-taxi', 'h-chegada-taxi'].forEach(id => {
+                if(document.getElementById(id)) document.getElementById(id).value = '';
+            });
+        }
+
+        function updateDB() { localStorage.setItem('motoPro_v7', JSON.stringify(db)); }
+        function limparDados() { if(confirm("Apagar tudo?")) { localStorage.clear(); location.reload(); } }
+
+        init();
+    </script>
+</body>
+</html>
